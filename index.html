@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو المبرمج الصغير | Little Programmer Studio</title>
+  <!-- استدعاء خط Cairo لوضوح القراءة وأناقة الواجهة العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. المتغيرات اللونية والأساسيات (Design Tokens - Calm Dark Slate & Navy)
+       ========================================================================== */
+    :root {
+      --bg-primary: #090e1a;
+      --bg-secondary: #0f172a;
+      --bg-card: rgba(19, 29, 51, 0.82);
+      --bg-card-solid: #131d33;
+      --bg-input: #0b1222;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(45, 212, 191, 0.38);
+      --accent-teal: #2dd4bf;
+      --accent-teal-dark: #0d9488;
+      --accent-gold: #eab308;
+      --accent-gold-soft: rgba(234, 179, 8, 0.14);
+      --wa-green: #25d366;
+      --wa-dark: #15803d;
+      --text-main: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.75;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(45, 212, 191, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 22%, rgba(234, 179, 8, 0.06) 0%, transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(45, 212, 191, 0.06) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    /* شبكة هندسية خفيفة جداً في الخلفية */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       2. الأزرار الموحدة (Buttons)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.94rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--accent-teal-dark), var(--accent-teal));
+      color: #041917;
+      box-shadow: 0 4px 18px rgba(45, 212, 191, 0.24);
+    }
+
+    .btn-teal:hover {
+      box-shadow: 0 6px 24px rgba(45, 212, 191, 0.38);
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #1c1302;
+      box-shadow: 0 4px 18px rgba(234, 179, 8, 0.22);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 6px 24px rgba(234, 179, 8, 0.36);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #16a34a, #25d366);
+      color: #03190b;
+      box-shadow: 0 4px 18px rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-wa:hover {
+      box-shadow: 0 6px 24px rgba(37, 211, 102, 0.42);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       3. الشريط العلوي (Navbar)
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 14, 26, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .brand-info span {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      letter-spacing: 0.4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-teal);
+    }
+
+    /* ==========================================================================
+       4. القسم الترحيبي (Hero Section)
+       ========================================================================== */
+    .hero {
+      padding: 64px 0 52px;
+      text-align: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      color: var(--accent-teal);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .hero-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+    }
+
+    .hero h2 {
+      font-size: clamp(1.85rem, 4.2vw, 2.95rem);
+      font-weight: 900;
+      line-height: 1.32;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+
+    .hero h2 .c-teal {
+      color: var(--accent-teal);
+    }
+
+    .hero h2 .c-gold {
+      color: var(--accent-gold);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 1.9vw, 1.15rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .trust-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: center;
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .trust-item span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       5. عناوين الأقسام العامة (Section Headers)
+       ========================================================================== */
+    section {
+      padding: 58px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .section-head h3 {
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 0.96rem;
+    }
+
+    /* ==========================================================================
+       6. قسم "اختبر جودة الشغل بنفسك" (3 Live Interactive Models)
+       ========================================================================== */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .model-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+
+    .model-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-4px);
+    }
+
+    .model-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .model-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--accent-teal);
+    }
+
+    .model-card h4 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .model-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .model-workspace {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* النموذج 1: الاختبار التعليمي */
+    .edu-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .edu-q {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .edu-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .edu-opt {
+      width: 100%;
+      text-align: right;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .edu-opt:hover:not(:disabled) {
+      border-color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.1);
+    }
+
+    .edu-opt.is-correct {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+
+    .edu-opt.is-wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .edu-feedback {
+      font-size: 0.8rem;
+      min-height: 22px;
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    /* النموذج 2: لوحة المتابعة والإدارة المصغرة */
+    .dash-counters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dash-stat {
+      background: rgba(30, 41, 59, 0.65);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .dash-stat strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent-teal);
+      line-height: 1.1;
+    }
+
+    .dash-stat span {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .dash-add-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .dash-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .dash-input:focus {
+      border-color: var(--accent-teal);
+    }
+
+    .dash-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 145px;
+      overflow-y: auto;
+    }
+
+    .dash-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.55);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .dash-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .dash-pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .dash-pill.pending {
+      background: rgba(234, 179, 8, 0.16);
+      color: var(--accent-gold);
+    }
+
+    .dash-pill.done {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    /* النموذج 3: صفحة هبوط / متجر مصغر */
+    .store-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .swatch-group {
+      display: flex;
+      gap: 7px;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      transform: scale(1.15);
+    }
+
+    .pkg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pkg-tab {
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .pkg-tab.active {
+      color: var(--text-main);
+      border-color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .store-summary {
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-right: 3px solid var(--accent-teal);
+    }
+
+    .store-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .store-price-row strong {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .store-qty-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       7. قسم "معاينة تطبيقك قبل التنفيذ" (Interactive Live App Mockup)
+       ========================================================================== */
+    .previewer-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .control-group {
+      margin-bottom: 20px;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 9px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+    }
+
+    .app-types-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .app-type-btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-align: right;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .app-type-btn.active {
+      border-color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--text-main);
+    }
+
+    .color-palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .color-choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .color-choice.active {
+      border-color: #ffffff;
+      color: var(--text-main);
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+
+    /* إطار الهاتف التفاعلي الحي (Interactive Phone Frame) */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      background: #070b14;
+      border: 3px solid #26334d;
+      border-radius: 34px;
+      padding: 14px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .phone-notch {
+      width: 110px;
+      height: 18px;
+      background: #172033;
+      border-radius: 0 0 14px 14px;
+      margin: -14px auto 12px;
+    }
+
+    .phone-screen {
+      background: #0d1424;
+      border-radius: 22px;
+      padding: 16px;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .mockup-app-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .mockup-type-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #041311;
+      flex-shrink: 0;
+    }
+
+    .mockup-banner {
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .mockup-banner h5 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mockup-banner p {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .mockup-interactive-area {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mockup-cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mockup-mini-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mockup-mini-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .mockup-mini-card strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .mockup-mini-card span {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .mockup-action-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: #051311;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mockup-footer-sign {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ==========================================================================
+       8. قسم "مُكوِّن طلب المشروع الذكي" (Smart Project Builder -> WhatsApp)
+       ========================================================================== */
+    .builder-grid {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .feature-pill input {
+      accent-color: var(--accent-teal);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .feature-pill.active {
+      border-color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--text-main);
+    }
+
+    .order-summary-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .summary-top span {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--accent-gold);
+    }
+
+    .wa-message-preview {
+      background: #0b1915;
+      border: 1px solid rgba(37, 211, 102, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.86rem;
+      color: #dcfce7;
+      white-space: pre-line;
+      line-height: 1.75;
+      margin-bottom: 16px;
+      min-height: 195px;
+    }
+
+    .summary-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .secondary-copy-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       9. قسم "خطوات العمل من الفكرة للتسليم" (4 Realistic Workflow Steps)
+       ========================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .step-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-3px);
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: var(--accent-teal);
+      font-weight: 900;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .step-card h4 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       10. زر الواتساب العائم والإشعارات والفوتر (Floating WA, Toast & Footer)
+       ========================================================================== */
+    .floating-wa {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #16a34a, #25d366);
+      color: #03190b;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 26px rgba(37, 211, 102, 0.38);
+      transition: var(--transition);
+    }
+
+    .floating-wa:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(37, 211, 102, 0.52);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      right: 22px;
+      background: #0f172a;
+      border: 1px solid var(--accent-teal);
+      color: var(--text-main);
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: var(--transition);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(6, 10, 19, 0.92);
+      padding: 34px 0;
+      margin-top: 36px;
+      text-align: center;
+    }
+
+    .footer-sig {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    footer p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .footer-wa-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 0.96rem;
+      direction: ltr;
+    }
+
+    /* ==========================================================================
+       11. التجاوب مع جميع الشاشات (Responsive Breakpoints)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .models-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .previewer-wrapper,
+      .builder-grid {
+        grid-template-columns: 1fr;
+      }
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      .models-grid,
+      .trust-strip,
+      .steps-grid,
+      .two-cols,
+      .app-types-grid,
+      .secondary-copy-row {
+        grid-template-columns: 1fr;
+      }
+      .previewer-wrapper,
+      .builder-grid {
+        padding: 20px;
+      }
+      .floating-wa span {
+        display: none;
+      }
+      .floating-wa {
+        padding: 14px;
+        border-radius: 50%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. الشريط العلوي (Navbar with Diamond Grid SVG Logo)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <!-- شعار هندسي شبكي ماسي (Diamond Grid SVG) -->
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 60,32 32,60 4,32" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.5"/>
+          <polygon points="32,13 51,32 32,51 13,32" fill="rgba(45,212,191,0.1)" stroke="#eab308" stroke-width="1.8"/>
+          <line x1="22" y1="22" x2="42" y2="42" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>
+          <line x1="42" y1="22" x2="22" y2="42" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="4.5" fill="#2dd4bf"/>
+        </svg>
+        <div class="brand-info">
+          <h1>استوديو المبرمج الصغير</h1>
+          <span>Little Programmer Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#live-models">اختبر الجودة</a>
+        <a href="#app-previewer">معاينة تطبيقك</a>
+        <a href="#order-builder">اطلب مشروعك</a>
+        <a href="#workflow">خطوات العمل</a>
+      </nav>
+
+      <a href="https://wa.me/201030828266?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D9%85%D8%A8%D8%B1%D9%85%D8%AC%20%D8%B5%D8%BA%D9%8A%D8%B1%D8%8C%20%D8%B2%D8%B1%D8%AA%20%D8%A7%D8%B3%D8%AA%D9%88%D8%AF%D9%8A%D9%88%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9." target="_blank" rel="noopener" class="btn btn-wa">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.45 1.32 4.95L2 22l5.2-1.36c1.45.79 3.1 1.21 4.83 1.21 5.52 0 10-4.48 10-10s-4.48-9.85-10-9.85zm5.83 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+        </svg>
+        <span>تواصل واتساب</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. القسم الترحيبي (Hero Section - Confident & Realistic)
+       ======================================================================== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-pill">
+        <span class="dot"></span>
+        <span>تطوير تطبيقات الويب التفاعلية • تصميم عملي وسريع</span>
+      </div>
+
+      <h2>
+        أُصمِّم وأُبرمج <span class="c-teal">تطبيقات ويب ومواقع تفاعلية</span>
+        تخدم فكرتك بوضوح، وتعمل بسلاسة على <span class="c-gold">الموبايل والكمبيوتر</span>
+      </h2>
+
+      <p class="hero-sub">
+        في <strong>استوديو المبرمج الصغير</strong> نركز على بناء أدوات عملية، منصات تعليمية، وصفحات أعمال منظمة بدون تعقيد. جرّب النماذج الحية بالأسفل، وعاين شكل تطبيقك قبل أن نبدأ التنفيذ.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#app-previewer" class="btn btn-teal">📱 عاين تطبيقك الآن</a>
+        <a href="#live-models" class="btn btn-outline">🧪 اختبر 3 نماذج شغالة</a>
+        <a href="#order-builder" class="btn btn-gold">📝 جهّز طلب مشروعك</a>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item">
+          <strong>تصميم متجاوب</strong>
+          <span>يعمل بدقة على كل الشاشات</span>
+        </div>
+        <div class="trust-item">
+          <strong>سرعة في الأداء</strong>
+          <span>تحميل فوري بدون ثقل</span>
+        </div>
+        <div class="trust-item">
+          <strong>تخصيص كامل</strong>
+          <span>باسمك وألوانك وهويتك</span>
+        </div>
+        <div class="trust-item">
+          <strong>رابط جاهز للنشر</strong>
+          <span>سهل المشاركة مع عملائك</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. قسم "اختبر جودة الشغل بنفسك" (3 Live Interactive Mini-Models)
+       ======================================================================== -->
+  <section id="live-models">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">LIVE DEMOS • معاينة حية</span>
+        <h3>اختبر جودة الشغل بنفسك</h3>
+        <p>بدلاً من الكلام النظري، هذه 3 نماذج مصغرة تعمل فعلياً داخل الصفحة لتجربة أسلوب البرمجة والتفاعل.</p>
+      </div>
+
+      <div class="models-grid">
+        <!-- النموذج 1: منصة تعليمية / اختبار تفاعلي -->
+        <article class="model-card">
+          <div>
+            <div class="model-top">
+              <span class="model-badge">نموذج 1 • تعليمي</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);">للمعلمين والمدربين</span>
+            </div>
+            <h4>منصة اختبار تفاعلي</h4>
+            <p class="model-desc">اختيار الإجابة، تغذية راجعة فورية، وحساب تلقائي لدرجة الطالب.</p>
+          </div>
+
+          <div class="model-workspace" id="eduModelBox">
+            <!-- يُحدَّث برمجياً -->
+          </div>
+        </article>
+
+        <!-- النموذج 2: نظام متابعة وإدارة (Dashboard مصغر) -->
+        <article class="model-card">
+          <div>
+            <div class="model-top">
+              <span class="model-badge">نموذج 2 • إداري</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);">أدوات تنظيم ومتابعة</span>
+            </div>
+            <h4>لوحة متابعة المهام والحضور</h4>
+            <p class="model-desc">إضافة عناصر جديدة، تحديث الحالة بنقرة، وتحديث العدادات لحظياً.</p>
+          </div>
+
+          <div class="model-workspace">
+            <div>
+              <div class="dash-counters">
+                <div class="dash-stat">
+                  <strong id="dashTotalCount">3</strong>
+                  <span>الإجمالي</span>
+                </div>
+                <div class="dash-stat">
+                  <strong id="dashDoneCount" style="color:#4ade80;">1</strong>
+                  <span>مكتمل</span>
+                </div>
+                <div class="dash-stat">
+                  <strong id="dashPendingCount" style="color:var(--accent-gold);">2</strong>
+                  <span>قيد المتابعة</span>
+                </div>
+              </div>
+
+              <div class="dash-add-row">
+                <input type="text" id="dashNewInput" class="dash-input" placeholder="أضف مهمة أو اسم طالب..." maxlength="35" />
+                <button type="button" id="dashAddBtn" class="btn btn-teal" style="padding:7px 12px; font-size:0.82rem;">+ إضافة</button>
+              </div>
+
+              <ul class="dash-list" id="dashTaskList">
+                <!-- يُحدَّث برمجياً -->
+              </ul>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+              * اضغط على أي عنصر لتبديل حالته بين مكتمل وقيد المتابعة.
+            </div>
+          </div>
+        </article>
+
+        <!-- النموذج 3: صفحة هبوط / متجر مصغر -->
+        <article class="model-card">
+          <div>
+            <div class="model-top">
+              <span class="model-badge">نموذج 3 • تجاري</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);">لأصحاب المشاريع</span>
+            </div>
+            <h4>بطاقة عرض وحساب باقات</h4>
+            <p class="model-desc">تبديل الألوان والباقات وحساب التكلفة الإجمالية فوراً بواجهة واضحة.</p>
+          </div>
+
+          <div class="model-workspace">
+            <div>
+              <div class="store-swatches">
+                <span style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);">لون العرض:</span>
+                <div class="swatch-group" id="storeSwatches">
+                  <button type="button" class="swatch-btn active" data-color="#2dd4bf" style="background:#2dd4bf;" aria-label="فيروزي"></button>
+                  <button type="button" class="swatch-btn" data-color="#eab308" style="background:#eab308;" aria-label="ذهبي"></button>
+                  <button type="button" class="swatch-btn" data-color="#38bdf8" style="background:#38bdf8;" aria-label="أزرق"></button>
+                </div>
+              </div>
+
+              <div class="pkg-tabs" id="storePkgTabs">
+                <button type="button" class="pkg-tab active" data-price="150" data-name="الباقة الأساسية">أساسية</button>
+                <button type="button" class="pkg-tab" data-price="280" data-name="الباقة المتقدمة">متقدمة</button>
+                <button type="button" class="pkg-tab" data-price="420" data-name="الباقة الشاملة">شاملة</button>
+              </div>
+
+              <div class="store-summary" id="storeSummaryBox">
+                <div class="store-price-row">
+                  <span id="storePkgLabel" style="font-size:0.84rem; font-weight:800;">الباقة الأساسية</span>
+                  <strong id="storeTotalPrice">150 ج.م</strong>
+                </div>
+                <div class="store-qty-box">
+                  <span>العدد المطلوب:</span>
+                  <div class="qty-controls">
+                    <button type="button" class="qty-btn" id="qtyMinusBtn">-</button>
+                    <strong id="storeQtyText" style="color:var(--text-main);">1</strong>
+                    <button type="button" class="qty-btn" id="qtyPlusBtn">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="storeDemoToastBtn" class="btn btn-teal" style="width:100%; padding:8px; font-size:0.84rem;">
+              معاينة تأكيد الطلب
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. قسم "معاينة تطبيقك قبل التنفيذ" (Interactive Live App Previewer)
+       ======================================================================== -->
+  <section id="app-previewer">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">INTERACTIVE APP PREVIEWER • تخيّل مشروعك</span>
+        <h3>معاينة تطبيقك قبل التنفيذ</h3>
+        <p>اكتب اسم مشروعك، اختر نوع التطبيق واللون المفضل، وشاهد نموذجاً حياً داخل إطار الهاتف فوراً.</p>
+      </div>
+
+      <div class="previewer-wrapper">
+        <!-- لوحة التحكم -->
+        <div>
+          <div class="control-group">
+            <label class="control-label" for="previewAppNameInput">1. اكتب اسم مشروعك أو فكرتك:</label>
+            <input type="text" id="previewAppNameInput" class="form-control" maxlength="36" placeholder="مثال: أكاديمية النور التعليمية" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">2. اختر نوع التطبيق:</label>
+            <div class="app-types-grid" id="previewTypeGrid">
+              <button type="button" class="app-type-btn active" data-kind="edu">📚 منصة تعليمية</button>
+              <button type="button" class="app-type-btn" data-kind="game">🎮 لعبة تفاعلية</button>
+              <button type="button" class="app-type-btn" data-kind="admin">📊 أداة إدارة وحسابات</button>
+              <button type="button" class="app-type-btn" data-kind="biz">🏪 صفحة تعريفية / تجارية</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">3. اختر اللون الأساسي لواجهة تطبيقك:</label>
+            <div class="color-palette-row" id="previewColorRow">
+              <button type="button" class="color-choice active" data-hex="#2dd4bf" data-soft="rgba(45, 212, 191, 0.16)">
+                <span class="color-dot" style="background:#2dd4bf;"></span>
+                <span>فيروزي هادئ</span>
+              </button>
+              <button type="button" class="color-choice" data-hex="#eab308" data-soft="rgba(234, 179, 8, 0.16)">
+                <span class="color-dot" style="background:#eab308;"></span>
+                <span>ذهبي دافئ</span>
+              </button>
+              <button type="button" class="color-choice" data-hex="#38bdf8" data-soft="rgba(56, 189, 248, 0.16)">
+                <span class="color-dot" style="background:#38bdf8;"></span>
+                <span>أزرق تقني</span>
+              </button>
+              <button type="button" class="color-choice" data-hex="#a78bfa" data-soft="rgba(167, 139, 250, 0.16)">
+                <span class="color-dot" style="background:#a78bfa;"></span>
+                <span>بنفسجي عصري</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="transferPreviewToOrderBtn" class="btn btn-gold" style="width:100%;">
+            🚀 اعتمد هذه المعاينة وأرسلها في طلب مشروعك
+          </button>
+        </div>
+
+        <!-- إطار الموبايل الحي -->
+        <div class="phone-stage">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" id="livePhoneScreen">
+              <div>
+                <div class="mockup-header">
+                  <div class="mockup-app-title" id="mockupTitleText">أكاديمية النور التعليمية</div>
+                  <span class="mockup-type-tag" id="mockupTypeBadge" style="background:#2dd4bf;">منصة تعليمية</span>
+                </div>
+
+                <div class="mockup-banner" id="mockupBannerBox" style="background:rgba(45, 212, 191, 0.16); border:1px solid rgba(45, 212, 191, 0.35);">
+                  <h5 id="mockupBannerTitle">أهلاً بك في منصتك التفاعلية</h5>
+                  <p id="mockupBannerSub">دروس منظمة، اختبارات فورية، ومتابعة مستمرة للطلاب.</p>
+                </div>
+
+                <div class="mockup-interactive-area">
+                  <div class="mockup-cards-row">
+                    <div class="mockup-mini-card" id="mockupCard1" onclick="triggerMockupAction(1)">
+                      <strong id="mockupCard1Title" style="color:#2dd4bf;">بدء الاختبار</strong>
+                      <span id="mockupCard1Sub">10 أسئلة تفاعلية</span>
+                    </div>
+                    <div class="mockup-mini-card" id="mockupCard2" onclick="triggerMockupAction(2)">
+                      <strong id="mockupCard2Title" style="color:#2dd4bf;">النتائج والتقييم</strong>
+                      <span id="mockupCard2Sub">تقرير فوري</span>
+                    </div>
+                  </div>
+
+                  <div id="mockupFeedbackBar" style="font-size:0.76rem; text-align:center; color:var(--text-secondary); margin-bottom:10px; min-height:20px;">
+                    جرّب الضغط على الأزرار داخل الشاشة
+                  </div>
+
+                  <button type="button" class="mockup-action-btn" id="mockupPrimaryBtn" style="background:#2dd4bf;" onclick="triggerMockupAction(3)">
+                    دخول التطبيق الآن
+                  </button>
+                </div>
+              </div>
+
+              <div class="mockup-footer-sign">
+                تطوير: استوديو المبرمج الصغير • 01030828266
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. قسم "مُكوِّن طلب المشروع الذكي" (Smart Project Builder -> WhatsApp)
+       ======================================================================== -->
+  <section id="order-builder">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">SMART PROJECT BUILDER • ابدأ مشروعك</span>
+        <h3>مُكوِّن طلب المشروع الذكي</h3>
+        <p>حدّد مواصفات مشروعك بدقة، وسيتم تجهيز ملخص احترافي جاهز للإرسال المباشر عبر واتساب.</p>
+      </div>
+
+      <div class="builder-grid">
+        <!-- مدخلات العميل -->
+        <div>
+          <div class="two-cols control-group">
+            <div>
+              <label class="control-label" for="builderTypeSelect">1. نوع المشروع:</label>
+              <select id="builderTypeSelect" class="form-control">
+                <option value="منصة تعليمية / اختبارات">منصة تعليمية / اختبارات</option>
+                <option value="لعبة تفاعلية">لعبة تفاعلية</option>
+                <option value="أداة إدارة وحسابات">أداة إدارة وحسابات</option>
+                <option value="صفحة تعريفية / تجارية">صفحة تعريفية / تجارية</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="control-label" for="builderAudienceSelect">2. الفئة المستهدفة:</label>
+              <select id="builderAudienceSelect" class="form-control">
+                <option value="طلاب ومعلمون">طلاب ومعلمون</option>
+                <option value="أطفال وأولياء أمور">أطفال وأولياء أمور</option>
+                <option value="عملاء وزوار نشاط تجاري">عملاء وزوار نشاط تجاري</option>
+                <option value="استخدام شخصي / فريق عمل">استخدام شخصي / فريق عمل</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">3. المميزات المطلوبة في التطبيق:</label>
+            <div class="chips-wrap" id="builderFeaturesWrap">
+              <label class="feature-pill active">
+                <input type="checkbox" value="تصميم متجاوب للموبايل والكمبيوتر" checked />
+                <span>تصميم متجاوب</span>
+              </label>
+              <label class="feature-pill active">
+                <input type="checkbox" value="ربط مباشر مع واتساب" checked />
+                <span>ربط واتساب</span>
+              </label>
+              <label class="feature-pill">
+                <input type="checkbox" value="واجهة عربية / إنجليزية" />
+                <span>عربي / إنجليزي</span>
+              </label>
+              <label class="feature-pill">
+                <input type="checkbox" value="حفظ بيانات محلي في المتصفح" />
+                <span>حفظ بيانات</span>
+              </label>
+              <label class="feature-pill">
+                <input type="checkbox" value="مؤقتات واختبارات تفاعلية" />
+                <span>مؤقتات واختبارات</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="two-cols control-group">
+            <div>
+              <label class="control-label" for="builderClientName">4. اسمك الكريم:</label>
+              <input type="text" id="builderClientName" class="form-control" placeholder="اكتب اسمك هنا" />
+            </div>
+            <div>
+              <label class="control-label" for="builderBriefInput">5. وصف مختصر لفكرتك:</label>
+              <input type="text" id="builderBriefInput" class="form-control" placeholder="مثال: منصة اختبارات أحياء للمرحلة الثانوية" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ملخص الطلب والإرسال -->
+        <div class="order-summary-card">
+          <div>
+            <div class="summary-top">
+              <span>📋 ملخص الطلب الجاهز</span>
+              <small style="color:var(--text-muted);">واتساب: 01030828266</small>
+            </div>
+            <div class="wa-message-preview" id="builderWhatsappPreview"></div>
+          </div>
+
+          <div class="summary-buttons">
+            <a id="builderSendWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.45 1.32 4.95L2 22l5.2-1.36c1.45.79 3.1 1.21 4.83 1.21 5.52 0 10-4.48 10-10s-4.48-9.85-10-9.85zm5.83 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+              </svg>
+              <span>إرسال الطلب مباشرة على واتساب</span>
+            </a>
+
+            <div class="secondary-copy-row">
+              <button type="button" id="copyOrderDetailsBtn" class="btn btn-outline" style="font-size:0.84rem; padding:9px 10px;">
+                📄 نسخ تفاصيل الطلب
+              </button>
+              <button type="button" id="copyWaNumberBtn" class="btn btn-outline" style="font-size:0.84rem; padding:9px 10px;">
+                📱 نسخ الرقم 01030828266
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. قسم "خطوات العمل من الفكرة للتسليم" (4 Clear & Realistic Steps)
+       ======================================================================== -->
+  <section id="workflow">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">CLEAR PROCESS • وضوح والتزام</span>
+        <h3>خطوات العمل من الفكرة للتسليم</h3>
+        <p>آلية عمل منظمة تضمن لك وضوح التفاصيل وسهولة المتابعة حتى استلام رابط مشروعك جاهزاً للاستخدام.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>استلام الفكرة وتحديد الهدف</h4>
+          <p>نستمع لتفاصيل مشروعك عبر واتساب ونحدد الصفحات والمميزات الأساسية المناسبة لجمهورك.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>تصميم وتجربة النموذج</h4>
+          <p>نجهز هيكلة الواجهة والألوان ونشاركك تصوراً واضحاً لتجربة الاستخدام قبل الاعتماد النهائي.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>البرمجة والتعديل والمراجعة</h4>
+          <p>نكتب كوداً نظيفاً وسريعاً متجاوباً مع الهواتف والكمبيوتر، مع إجراء التعديلات المطلوبة بدقة.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h4>التسليم برابط جاهز للنشر</h4>
+          <p>تستلم مشروعك كاملاً مع رابط مباشر جاهز للمشاركة الفورية مع طلابك أو عملائك على أي منصة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       7. الفوتر وزر الواتساب العائم والإشعارات
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-sig">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,4 60,32 32,60 4,32" fill="#0f172a" stroke="#2dd4bf" stroke-width="3"/>
+          <polygon points="32,14 50,32 32,50 14,32" stroke="#eab308" stroke-width="2.2"/>
+        </svg>
+        <span>استوديو المبرمج الصغير | Little Programmer Studio</span>
+      </div>
+      <p>تصميم وبرمجة تطبيقات الويب التفاعلية، المنصات التعليمية، وصفحات الأعمال.</p>
+      <a href="https://wa.me/201030828266" target="_blank" rel="noopener" class="footer-wa-link">
+        WhatsApp: 01030828266
+      </a>
+    </div>
+  </footer>
+
+  <!-- زر واتساب عائم أنيق للتواصل السريع -->
+  <a href="https://wa.me/201030828266?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%8A%D8%A7%20%D9%85%D8%A8%D8%B1%D9%85%D8%AC%20%D8%B5%D8%BA%D9%8A%D8%B1%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83%20%D9%85%D9%86%20%D8%A7%D8%B3%D8%AA%D9%88%D8%AF%D9%8A%D9%88%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84." target="_blank" rel="noopener" class="floating-wa" aria-label="تواصل واتساب">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.45 1.32 4.95L2 22l5.2-1.36c1.45.79 3.1 1.21 4.83 1.21 5.52 0 10-4.48 10-10s-4.48-9.85-10-9.85zm5.83 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+    </svg>
+    <span>تواصل واتساب</span>
+  </a>
+
+  <!-- إشعار منبثق -->
+  <div class="toast" id="toastNotification">تم بنجاح</div>
+
+  <!-- ========================================================================
+       البرمجة والتفاعلات (JavaScript)
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       أدوات مساعدة للإشعارات والنسخ الآمن (بدون alert/confirm)
+       ------------------------------------------------------------------------ */
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2700);
+    }
+
+    function safeCopy(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي، يرجى النسخ يدوياً.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /* ------------------------------------------------------------------------
+       1. النموذج الأول: منصة تعليمية / اختبار تفاعلي
+       ------------------------------------------------------------------------ */
+    const eduQuizData = [
+      {
+        q: 'ما العنصر الأساسي لنجاح أي تطبيق تعليمي؟',
+        options: ['وضوح الأسئلة وسرعة التفاعل', 'كثرة القوائم المعقدة', 'بطء الانتقال بين الصفحات'],
+        correct: 0,
+        hint: 'الإجابة الصحيحة: الوضوح وسرعة التفاعل يحفّزان الطالب على الاستمرار.'
+      },
+      {
+        q: 'أين يمكن تشغيل تطبيقات الويب التي نصممها؟',
+        options: ['على أجهزة الكمبيوتر فقط', 'على الموبايل والتابلت والكمبيوتر', 'تتطلب متجراً مدفوعاً'],
+        correct: 1,
+        hint: 'ممتاز! رابط واحد يعمل على جميع الأجهزة مباشرة.'
+      }
+    ];
+
+    let eduStep = 0;
+    let eduScore = 0;
+    let eduLocked = false;
+
+    function renderEduModel() {
+      const container = document.getElementById('eduModelBox');
+      if (eduStep >= eduQuizData.length) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:10px 0;">
+            <div style="font-size:1.7rem; margin-bottom:4px;">✅</div>
+            <strong style="display:block; color:var(--accent-gold); font-size:1rem; margin-bottom:6px;">
+              النتيجة النهائية: ${eduScore} من ${eduQuizData.length}
+            </strong>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:12px;">
+              يتم عرض النتيجة للطالب فوراً مع إمكانية طباعة شهادة أو إرسال الدرجة.
+            </p>
+            <button type="button" class="btn btn-teal" style="width:100%; padding:8px; font-size:0.84rem;" onclick="resetEduModel()">
+              إعادة تجربة الاختبار
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const current = eduQuizData[eduStep];
+      eduLocked = false;
+      container.innerHTML = `
+        <div>
+          <div class="edu-meta">
+            <span>سؤال ${eduStep + 1} / ${eduQuizData.length}</span>
+            <span>الدرجة: ${eduScore}</span>
+          </div>
+          <div class="edu-q">${current.q}</div>
+          <div class="edu-opts">
+            ${current.options.map((opt, idx) => `
+              <button type="button" class="edu-opt" onclick="handleEduAnswer(${idx}, this)">${opt}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="edu-feedback" id="eduFeedbackText">اختر إجابة للمعاينة...</div>
+      `;
+    }
+
+    window.handleEduAnswer = function(idx, btn) {
+      if (eduLocked) return;
+      eduLocked = true;
+      const current = eduQuizData[eduStep];
+      const buttons = document.querySelectorAll('#eduModelBox .edu-opt');
+      const feedbackEl = document.getElementById('eduFeedbackText');
+
+      if (idx === current.correct) {
+        btn.classList.add('is-correct');
+        eduScore++;
+        feedbackEl.textContent = current.hint;
+      } else {
+        btn.classList.add('is-wrong');
+        if (buttons[current.correct]) buttons[current.correct].classList.add('is-correct');
+        feedbackEl.style.color = '#fca5a5';
+        feedbackEl.textContent = 'إجابة غير صحيحة — تم توضيح الإجابة الصحيحة.';
+      }
+
+      setTimeout(() => {
+        eduStep++;
+        renderEduModel();
+      }, 1150);
+    };
+
+    window.resetEduModel = function() {
+      eduStep = 0;
+      eduScore = 0;
+      renderEduModel();
+    };
+
+    renderEduModel();
+
+    /* ------------------------------------------------------------------------
+       2. النموذج الثاني: نظام متابعة وإدارة (Dashboard مصغر)
+       ------------------------------------------------------------------------ */
+    let dashTasks = [
+      { id: 1, title: 'مراجعة واجب المجموعة الأولى', done: true },
+      { id: 2, title: 'تجهيز رابط الاختبار الأسبوعي', done: false },
+      { id: 3, title: 'متابعة حضور الطلاب الجدد', done: false }
+    ];
+
+    function renderDashModel() {
+      const listEl = document.getElementById('dashTaskList');
+      const total = dashTasks.length;
+      const done = dashTasks.filter(t => t.done).length;
+      const pending = total - done;
+
+      document.getElementById('dashTotalCount').textContent = total;
+      document.getElementById('dashDoneCount').textContent = done;
+      document.getElementById('dashPendingCount').textContent = pending;
+
+      listEl.innerHTML = dashTasks.map(item => `
+        <li class="dash-item ${item.done ? 'done' : ''}" onclick="toggleDashTask(${item.id})">
+          <span>${item.title}</span>
+          <em class="dash-pill ${item.done ? 'done' : 'pending'}">${item.done ? 'مكتمل' : 'متابعة'}</em>
+        </li>
+      `).join('');
+    }
+
+    window.toggleDashTask = function(id) {
+      dashTasks = dashTasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      renderDashModel();
+    };
+
+    document.getElementById('dashAddBtn').addEventListener('click', () => {
+      const input = document.getElementById('dashNewInput');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('اكتب اسم المهمة أو العنصر أولاً.');
+        return;
+      }
+      dashTasks.unshift({ id: Date.now(), title: val, done: false });
+      input.value = '';
+      renderDashModel();
+      showToast('تمت إضافة العنصر وتحديث العدادات.');
+    });
+
+    document.getElementById('dashNewInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('dashAddBtn').click();
+    });
+
+    renderDashModel();
+
+    /* ------------------------------------------------------------------------
+       3. النموذج الثالث: صفحة هبوط / متجر مصغر
+       ------------------------------------------------------------------------ */
+    let storeUnitPrice = 150;
+    let storePkgName = 'الباقة الأساسية';
+    let storeQty = 1;
+    let storeAccent = '#2dd4bf';
+
+    function updateStoreModel() {
+      const total = storeUnitPrice * storeQty;
+      document.getElementById('storePkgLabel').textContent = storePkgName;
+      document.getElementById('storeTotalPrice').textContent = `${total} ج.م`;
+      document.getElementById('storeQtyText').textContent = storeQty;
+      document.getElementById('storeSummaryBox').style.borderRightColor = storeAccent;
+      const btn = document.getElementById('storeDemoToastBtn');
+      btn.style.background = storeAccent;
+    }
+
+    document.querySelectorAll('#storeSwatches .swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#storeSwatches .swatch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        storeAccent = btn.dataset.color;
+        updateStoreModel();
+      });
+    });
+
+    document.querySelectorAll('#storePkgTabs .pkg-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#storePkgTabs .pkg-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        storeUnitPrice = parseInt(tab.dataset.price, 10);
+        storePkgName = tab.dataset.name;
+        updateStoreModel();
+      });
+    });
+
+    document.getElementById('qtyMinusBtn').addEventListener('click', () => {
+      if (storeQty > 1) {
+        storeQty--;
+        updateStoreModel();
+      }
+    });
+
+    document.getElementById('qtyPlusBtn').addEventListener('click', () => {
+      if (storeQty < 20) {
+        storeQty++;
+        updateStoreModel();
+      }
+    });
+
+    document.getElementById('storeDemoToastBtn').addEventListener('click', () => {
+      showToast(`معاينة: تم اختيار ${storePkgName} (العدد: ${storeQty}) بإجمالي ${storeUnitPrice * storeQty} ج.م`);
+    });
+
+    updateStoreModel();
+
+    /* ------------------------------------------------------------------------
+       4. قسم "معاينة تطبيقك قبل التنفيذ" (Interactive Live App Previewer)
+       ------------------------------------------------------------------------ */
+    const previewPresets = {
+      edu: {
+        badge: 'منصة تعليمية',
+        defaultName: 'أكاديمية النور التعليمية',
+        bannerTitle: 'أهلاً بك في منصتك التفاعلية',
+        bannerSub: 'دروس منظمة، اختبارات فورية، ومتابعة مستمرة للطلاب.',
+        card1Title: 'بدء الاختبار',
+        card1Sub: '10 أسئلة تفاعلية',
+        card2Title: 'النتائج والتقييم',
+        card2Sub: 'تقرير فوري',
+        btnText: 'دخول المنصة الآن',
+        builderValue: 'منصة تعليمية / اختبارات'
+      },
+      game: {
+        badge: 'لعبة تفاعلية',
+        defaultName: 'تحدي العباقرة الذكي',
+        bannerTitle: 'مستعد لبدء التحدي؟',
+        bannerSub: 'مستويات متدرجة، مؤقت زمني، ونظام نقاط تشجيعي.',
+        card1Title: 'ابدأ الجولة',
+        card1Sub: 'المستوى الأول',
+        card2Title: 'لوحة الأبطال',
+        card2Sub: 'أعلى النقاط',
+        btnText: 'العب الآن',
+        builderValue: 'لعبة تفاعلية'
+      },
+      admin: {
+        badge: 'إدارة وحسابات',
+        defaultName: 'نظام المتابعة الذكي',
+        bannerTitle: 'ملخص الأداء اليومي',
+        bannerSub: 'إدارة السجلات، الحسابات التلقائية، وتقارير الإنجاز بسهولة.',
+        card1Title: 'إضافة سجل',
+        card1Sub: 'تحديث فوري',
+        card2Title: 'التقارير',
+        card2Sub: 'إحصائيات واضحة',
+        btnText: 'فتح لوحة التحكم',
+        builderValue: 'أداة إدارة وحسابات'
+      },
+      biz: {
+        badge: 'صفحة تجارية',
+        defaultName: 'متجر وخدمات الإبداع',
+        bannerTitle: 'خدماتنا بين يديك',
+        bannerSub: 'استعراض المنتجات والباقات مع إمكانية الطلب المباشر عبر واتساب.',
+        card1Title: 'تصفح العروض',
+        card1Sub: 'أحدث الباقات',
+        card2Title: 'اطلب الآن',
+        card2Sub: 'تواصل سريع',
+        btnText: 'احجز خدمتك الآن',
+        builderValue: 'صفحة تعريفية / تجارية'
+      }
+    };
+
+    let currentPreviewKind = 'edu';
+    let currentPreviewHex = '#2dd4bf';
+    let currentPreviewSoft = 'rgba(45, 212, 191, 0.16)';
+
+    const previewNameInput = document.getElementById('previewAppNameInput');
+
+    function renderLivePhonePreview() {
+      const preset = previewPresets[currentPreviewKind];
+      const typedName = previewNameInput.value.trim() || preset.defaultName;
+
+      document.getElementById('mockupTitleText').textContent = typedName;
+      const badgeEl = document.getElementById('mockupTypeBadge');
+      badgeEl.textContent = preset.badge;
+      badgeEl.style.background = currentPreviewHex;
+
+      const bannerEl = document.getElementById('mockupBannerBox');
+      bannerEl.style.background = currentPreviewSoft;
+      bannerEl.style.border = `1px solid ${currentPreviewHex}`;
+
+      document.getElementById('mockupBannerTitle').textContent = preset.bannerTitle;
+      document.getElementById('mockupBannerSub').textContent = preset.bannerSub;
+
+      document.getElementById('mockupCard1Title').textContent = preset.card1Title;
+      document.getElementById('mockupCard1Title').style.color = currentPreviewHex;
+      document.getElementById('mockupCard1Sub').textContent = preset.card1Sub;
+
+      document.getElementById('mockupCard2Title').textContent = preset.card2Title;
+      document.getElementById('mockupCard2Title').style.color = currentPreviewHex;
+      document.getElementById('mockupCard2Sub').textContent = preset.card2Sub;
+
+      const primaryBtn = document.getElementById('mockupPrimaryBtn');
+      primaryBtn.textContent = preset.btnText;
+      primaryBtn.style.background = currentPreviewHex;
+    }
+
+    window.triggerMockupAction = function(actionNum) {
+      const fb = document.getElementById('mockupFeedbackBar');
+      fb.style.color = currentPreviewHex;
+      if (actionNum === 1) fb.textContent = '✓ تم فتح القسم التفاعلي الأول داخل المعاينة';
+      if (actionNum === 2) fb.textContent = '✓ تم عرض البيانات والتقارير بنجاح';
+      if (actionNum === 3) fb.textContent = '✓ هكذا يتفاعل عملاؤك مع تطبيقك بسهولة!';
+    };
+
+    previewNameInput.addEventListener('input', renderLivePhonePreview);
+
+    document.querySelectorAll('#previewTypeGrid .app-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#previewTypeGrid .app-type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPreviewKind = btn.dataset.kind;
+        renderLivePhonePreview();
+      });
+    });
+
+    document.querySelectorAll('#previewColorRow .color-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#previewColorRow .color-choice').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPreviewHex = btn.dataset.hex;
+        currentPreviewSoft = btn.dataset.soft;
+        renderLivePhonePreview();
+      });
+    });
+
+    document.getElementById('transferPreviewToOrderBtn').addEventListener('click', () => {
+      const preset = previewPresets[currentPreviewKind];
+      const chosenName = previewNameInput.value.trim() || preset.defaultName;
+
+      document.getElementById('builderTypeSelect').value = preset.builderValue;
+      document.getElementById('builderBriefInput').value = `مشروع "${chosenName}" (${preset.badge})`;
+      updateBuilderSummary();
+
+      document.getElementById('order-builder').scrollIntoView({ behavior: 'smooth' });
+      showToast('تم نقل مواصفات المعاينة إلى نموذج الطلب بالأسفل!');
+    });
+
+    renderLivePhonePreview();
+
+    /* ------------------------------------------------------------------------
+       5. قسم "مُكوِّن طلب المشروع الذكي" (Smart Project Builder -> WhatsApp)
+       ------------------------------------------------------------------------ */
+    function updateBuilderSummary() {
+      const pType = document.getElementById('builderTypeSelect').value;
+      const audience = document.getElementById('builderAudienceSelect').value;
+      const clientName = document.getElementById('builderClientName').value.trim() || 'عميل جديد';
+      const brief = document.getElementById('builderBriefInput').value.trim() || 'أود مناقشة تفاصيل الفكرة معك';
+
+      const selectedFeatures = Array.from(document.querySelectorAll('#builderFeaturesWrap input:checked'))
+        .map(chk => `• ${chk.value}`);
+
+      const featuresFormatted = selectedFeatures.length ? selectedFeatures.join('\n') : '• حسب الاتفاق';
+
+      const fullMessage =
+`السلام عليكم يا مبرمج صغير 👋
+أرغب في طلب تصميم وتطوير مشروع جديد من خلال استوديو الأعمال:
+
+👤 الاسم: ${clientName}
+📌 نوع المشروع: ${pType}
+🎯 الفئة المستهدفة: ${audience}
+💡 وصف الفكرة: ${brief}
+✨ المميزات المطلوبة:
+${featuresFormatted}
+
+في انتظار ردك للاتفاق على خطوات التنفيذ.`;
+
+      document.getElementById('builderWhatsappPreview').textContent = fullMessage;
+      document.getElementById('builderSendWaBtn').href =
+        `https://wa.me/201030828266?text=${encodeURIComponent(fullMessage)}`;
+    }
+
+    document.getElementById('builderTypeSelect').addEventListener('change', updateBuilderSummary);
+    document.getElementById('builderAudienceSelect').addEventListener('change', updateBuilderSummary);
+    document.getElementById('builderClientName').addEventListener('input', updateBuilderSummary);
+    document.getElementById('builderBriefInput').addEventListener('input', updateBuilderSummary);
+
+    document.querySelectorAll('#builderFeaturesWrap .feature-pill input').forEach(chk => {
+      chk.addEventListener('change', () => {
+        chk.parentElement.classList.toggle('active', chk.checked);
+        updateBuilderSummary();
+      });
+    });
+
+    document.getElementById('copyOrderDetailsBtn').addEventListener('click', () => {
+      const summaryText = document.getElementById('builderWhatsappPreview').textContent;
+      safeCopy(summaryText, '📄 تم نسخ تفاصيل الطلب بالكامل!');
+    });
+
+    document.getElementById('copyWaNumberBtn').addEventListener('click', () => {
+      safeCopy('01030828266', '📱 تم نسخ رقم الواتساب: 01030828266');
+    });
+
+    updateBuilderSummary();
+  </script>
+</body>
+</html>
